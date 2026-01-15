@@ -16,10 +16,40 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate initial data load
+    // Load real data from backend API
     const loadInitialData = async () => {
       try {
-        // In production, fetch from API
+        // Fetch quotes for all sample tickers
+        const quotePromises = SAMPLE_TICKERS.map(async (ticker) => {
+          const response = await fetch(`http://localhost:8000/api/quote/${ticker}`);
+          if (!response.ok) throw new Error(`Failed to fetch ${ticker}`);
+          const quote = await response.json();
+          
+          // Also get advisory for risk score and signal
+          try {
+            const advisoryResponse = await fetch(`http://localhost:8000/api/advisory/${ticker}`);
+            if (advisoryResponse.ok) {
+              const advisory = await advisoryResponse.json();
+              return {
+                ...quote,
+                signal: advisory.signal,
+                confidence: advisory.confidence,
+                risk_score: advisory.risk_score,
+              };
+            }
+          } catch (advisoryError) {
+            console.warn(`Failed to fetch advisory for ${ticker}:`, advisoryError);
+          }
+          
+          return quote;
+        });
+
+        const quotes = await Promise.all(quotePromises);
+        setQuotes(quotes);
+        setIsLoading(false);
+      } catch (error) {
+        console.error('Error loading data:', error);
+        // Fallback to mock data if API fails
         const mockQuotes: Quote[] = SAMPLE_TICKERS.map((ticker) => ({
           ticker,
           price: Math.random() * 100 + 50,
@@ -28,21 +58,19 @@ export default function Dashboard() {
           volume: Math.floor(Math.random() * 1000000),
           lastUpdate: new Date().toISOString(),
         }));
-
         setQuotes(mockQuotes);
-        setIsLoading(false);
-      } catch (error) {
-        console.error('Error loading data:', error);
         setIsLoading(false);
       }
     };
 
     loadInitialData();
 
-    // Set up WebSocket connection (in production)
-    // const ws = new NSEWebSocket(process.env.NEXT_PUBLIC_WS_URL);
-    // ws.connect();
-    // return () => ws.disconnect();
+    // Set up real-time updates
+    const interval = setInterval(() => {
+      loadInitialData();
+    }, 5000); // Update every 5 seconds
+
+    return () => clearInterval(interval);
   }, []);
 
   const handleTickerClick = (ticker: string) => {

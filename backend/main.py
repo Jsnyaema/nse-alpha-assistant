@@ -76,6 +76,7 @@ class AdvisoryResponse(BaseModel):
     recommended_size_pct_of_portfolio: float
     alerts: List[str]
     explainability: List[str]
+    risk_score: float
 
 
 # API Endpoints

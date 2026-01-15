@@ -20,6 +20,7 @@ export interface Advisory {
   recommended_size_pct_of_portfolio: number;
   alerts: string[];
   explainability: string[];
+  risk_score: number;
 }
 
 export interface Quote {
@@ -31,4 +32,5 @@ export interface Quote {
   lastUpdate: string;
   signal?: Signal;
   confidence?: number;
+  risk_score?: number;
 }

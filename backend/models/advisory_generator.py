@@ -39,6 +39,7 @@ class AdvisoryGenerator:
         short_term_pred = predictions.get("short_term", {})
         medium_term_pred = predictions.get("medium_term", {})
         sentiment_score = predictions.get("sentiment", 0.0)
+        risk_score = predictions.get("risk_score", 50.0)  # Default medium risk
 
         # Calculate metrics
         expected_return = medium_term_pred.get("expected_return_pct", 0.0)
@@ -105,6 +106,7 @@ class AdvisoryGenerator:
             "recommended_size_pct_of_portfolio": round(position_size_pct * 100, 2),
             "alerts": alerts,
             "explainability": explainability,
+            "risk_score": round(risk_score, 2),
         }
 
         return advisory

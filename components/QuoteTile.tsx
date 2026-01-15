@@ -79,6 +79,28 @@ export default function QuoteTile({ quote, onClick }: QuoteTileProps) {
             </span>
           </div>
         )}
+        {quote.risk_score !== undefined && (
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-neutral/70">Risk Score</span>
+            <div className="flex items-center gap-2">
+              <div className="w-16 h-2 bg-neutral/20 rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all ${
+                    quote.risk_score < 30
+                      ? 'bg-bullish'
+                      : quote.risk_score < 70
+                      ? 'bg-yellow-500'
+                      : 'bg-bearish'
+                  }`}
+                  style={{ width: `${quote.risk_score}%` }}
+                />
+              </div>
+              <span className="text-sm font-mono">
+                {quote.risk_score.toFixed(0)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

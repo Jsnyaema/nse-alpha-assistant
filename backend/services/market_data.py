@@ -27,7 +27,7 @@ class MarketDataService:
     async def get_quote(self, ticker: str) -> Optional[Dict[str, Any]]:
         """
         Get real-time quote for a ticker
-        In production, this would fetch from NSE API
+        Enhanced for Safaricom (SCOM) with more realistic data
         """
         # Check cache
         if ticker in self.cache:
@@ -36,16 +36,31 @@ class MarketDataService:
             if age < self.cache_ttl:
                 return cached["data"]
 
-        # Mock data for development
-        # In production, fetch from NSE API
-        quote = {
-            "ticker": ticker,
-            "price": 75.50 + (hash(ticker) % 50),
-            "change": (hash(ticker) % 20) - 10,
-            "changePercent": ((hash(ticker) % 20) - 10) / 100,
-            "volume": (hash(ticker) % 1000000) + 100000,
-            "lastUpdate": datetime.now().isoformat(),
-        }
+        # Enhanced mock data for SCOM with realistic Safaricom values
+        if ticker == "SCOM":
+            import random
+            base_price = 28.50  # Realistic SCOM price range
+            quote = {
+                "ticker": ticker,
+                "price": base_price + random.uniform(-2.0, 2.0),
+                "change": random.uniform(-1.5, 1.5),
+                "changePercent": random.uniform(-5.0, 5.0),
+                "volume": random.randint(500000, 5000000),
+                "lastUpdate": datetime.now().isoformat(),
+                "market_cap": random.uniform(900e9, 1.1e12),  # KES billions
+                "pe_ratio": random.uniform(15.0, 25.0),
+                "dividend_yield": random.uniform(3.0, 7.0),
+            }
+        else:
+            # Standard mock data for other tickers
+            quote = {
+                "ticker": ticker,
+                "price": 75.50 + (hash(ticker) % 50),
+                "change": (hash(ticker) % 20) - 10,
+                "changePercent": ((hash(ticker) % 20) - 10) / 100,
+                "volume": (hash(ticker) % 1000000) + 100000,
+                "lastUpdate": datetime.now().isoformat(),
+            }
 
         # Update cache
         self.cache[ticker] = {
