@@ -7,6 +7,7 @@ import OrderSimulator from '@/components/OrderSimulator';
 import { Advisory } from '@/types/advisory';
 import { useRouter } from 'next/navigation';
 import { API_BASE_URL } from '@/lib/config';
+import Skeleton from '@/components/Skeleton';
 
 export default function TickerPage() {
   const params = useParams();
@@ -61,8 +62,36 @@ export default function TickerPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-navy flex items-center justify-center">
-        <div className="text-neutral/50">Loading...</div>
+      <div className="min-h-screen bg-navy">
+        <header className="bg-navy/80 backdrop-blur-sm border-b border-slate-800/60 p-6">
+          <div className="max-w-7xl mx-auto flex items-center gap-4">
+            <div className="h-10 w-24 rounded bg-slate-900/50 border border-slate-800/60" />
+            <div className="h-9 w-40 rounded bg-slate-900/50 border border-slate-800/60" />
+          </div>
+        </header>
+
+        <main className="max-w-7xl mx-auto p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <div className="lg:col-span-2 bg-slate-900/50 backdrop-blur-sm border border-slate-800/60 rounded-2xl p-6">
+              <Skeleton className="h-6 w-32 mb-4" />
+              <Skeleton className="h-[500px] w-full" />
+            </div>
+
+            <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800/60 rounded-2xl p-6">
+              <Skeleton className="h-6 w-40 mb-4" />
+              <Skeleton className="h-10 w-full mb-3" />
+              <Skeleton className="h-10 w-full mb-3" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </div>
+
+          <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800/60 rounded-2xl p-6">
+            <Skeleton className="h-6 w-44 mb-4" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-11/12 mb-2" />
+            <Skeleton className="h-4 w-10/12" />
+          </div>
+        </main>
       </div>
     );
   }

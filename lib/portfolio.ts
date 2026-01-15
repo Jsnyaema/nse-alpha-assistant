@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { requireSupabase, supabase } from './supabase';
 import { API_BASE_URL } from './config';
 
 export interface PortfolioHolding {
@@ -37,7 +37,11 @@ async function getCurrentPrice(ticker: string): Promise<number> {
 
   // Fallback: Try to get from Supabase market_data_cache
   try {
-    const { data, error } = await supabase
+    if (!supabase) return 0;
+
+    const client = requireSupabase();
+
+    const { data, error } = await client
       .from('market_data_cache')
       .select('price')
       .eq('ticker', ticker)
@@ -59,8 +63,15 @@ async function getCurrentPrice(ticker: string): Promise<number> {
  */
 export async function fetchPortfolioHoldings(): Promise<PortfolioHolding[]> {
   try {
+    if (!supabase) {
+      console.warn('Supabase not configured, returning empty portfolio');
+      return [];
+    }
+
+    const client = requireSupabase();
+
     // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await client.auth.getUser();
     
     if (authError || !user) {
       console.warn('No authenticated user, returning empty portfolio');
@@ -68,7 +79,7 @@ export async function fetchPortfolioHoldings(): Promise<PortfolioHolding[]> {
     }
 
     // Fetch holdings from Supabase
-    const { data: holdings, error } = await supabase
+    const { data: holdings, error } = await client
       .from('portfolio_holdings')
       .select('*')
       .eq('user_id', user.id)
@@ -119,24 +130,31 @@ export async function addHolding(
   quantity: number,
   avgPrice: number
 ): Promise<void> {
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  
-  if (authError || !user) {
-    throw new Error('User not authenticated');
-  }
+  try {
+    const client = requireSupabase();
 
-  const { error } = await supabase
-    .from('portfolio_holdings')
-    .upsert({
-      user_id: user.id,
-      ticker: ticker.toUpperCase(),
-      quantity: quantity,
-      avg_price: avgPrice,
-    }, {
-      onConflict: 'user_id,ticker',
-    });
+    const { data: { user }, error: authError } = await client.auth.getUser();
+    
+    if (authError || !user) {
+      throw new Error('User not authenticated');
+    }
 
-  if (error) {
+    const { error } = await client
+      .from('portfolio_holdings')
+      .upsert({
+        user_id: user.id,
+        ticker: ticker.toUpperCase(),
+        quantity: quantity,
+        avg_price: avgPrice,
+      }, {
+        onConflict: 'user_id,ticker',
+      });
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error in addHolding:', error);
     throw error;
   }
 }
@@ -149,23 +167,30 @@ export async function updateHolding(
   quantity: number,
   avgPrice: number
 ): Promise<void> {
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  
-  if (authError || !user) {
-    throw new Error('User not authenticated');
-  }
+  try {
+    const client = requireSupabase();
 
-  const { error } = await supabase
-    .from('portfolio_holdings')
-    .update({
-      quantity: quantity,
-      avg_price: avgPrice,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('user_id', user.id)
-    .eq('ticker', ticker.toUpperCase());
+    const { data: { user }, error: authError } = await client.auth.getUser();
+    
+    if (authError || !user) {
+      throw new Error('User not authenticated');
+    }
 
-  if (error) {
+    const { error } = await client
+      .from('portfolio_holdings')
+      .update({
+        quantity: quantity,
+        avg_price: avgPrice,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', user.id)
+      .eq('ticker', ticker.toUpperCase());
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error in updateHolding:', error);
     throw error;
   }
 }
@@ -174,19 +199,26 @@ export async function updateHolding(
  * Delete a holding from the portfolio
  */
 export async function deleteHolding(ticker: string): Promise<void> {
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  
-  if (authError || !user) {
-    throw new Error('User not authenticated');
-  }
+  try {
+    const client = requireSupabase();
 
-  const { error } = await supabase
-    .from('portfolio_holdings')
-    .delete()
-    .eq('user_id', user.id)
-    .eq('ticker', ticker.toUpperCase());
+    const { data: { user }, error: authError } = await client.auth.getUser();
+    
+    if (authError || !user) {
+      throw new Error('User not authenticated');
+    }
 
-  if (error) {
+    const { error } = await client
+      .from('portfolio_holdings')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('ticker', ticker.toUpperCase());
+
+    if (error) {
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error in deleteHolding:', error);
     throw error;
   }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { createChart, IChartApi, ISeriesApi, ColorType } from 'lightweight-charts';
+import { calculateSMA } from '@/lib/indicators';
 
 interface CandleData {
   time: string;
@@ -39,11 +40,21 @@ export default function CandleChart({ data, ticker }: CandleChartProps) {
     });
 
     const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#22c55e',
-      downColor: '#ef4444',
+      upColor: '#10b981',
+      downColor: '#f43f5e',
       borderVisible: false,
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
+      wickUpColor: '#10b981',
+      wickDownColor: '#f43f5e',
+    });
+
+    const sma20 = chart.addLineSeries({
+      color: '#10b981',
+      lineWidth: 2,
+    });
+
+    const sma50 = chart.addLineSeries({
+      color: '#94a3b8',
+      lineWidth: 2,
     });
 
     const formattedData = data.map((d) => ({
@@ -55,6 +66,19 @@ export default function CandleChart({ data, ticker }: CandleChartProps) {
     }));
 
     candlestickSeries.setData(formattedData);
+
+    const sma20Data = calculateSMA(
+      data.map((d) => ({ time: d.time, close: d.close })),
+      20
+    ).map((p) => ({ time: p.time as any, value: p.value }));
+    const sma50Data = calculateSMA(
+      data.map((d) => ({ time: d.time, close: d.close })),
+      50
+    ).map((p) => ({ time: p.time as any, value: p.value }));
+
+    sma20.setData(sma20Data);
+    sma50.setData(sma50Data);
+
     chart.timeScale().fitContent();
 
     chartRef.current = chart;
@@ -79,7 +103,17 @@ export default function CandleChart({ data, ticker }: CandleChartProps) {
   return (
     <div className="w-full">
       <div className="mb-4">
-        <h3 className="text-xl font-semibold font-mono">{ticker}</h3>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-xl font-semibold font-mono">{ticker}</h3>
+          <div className="flex items-center gap-3 text-xs text-neutral/70">
+            <span className="flex items-center gap-2">
+              <span className="h-0.5 w-6 bg-bullish" /> SMA 20
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="h-0.5 w-6 bg-neutral" /> SMA 50
+            </span>
+          </div>
+        </div>
       </div>
       <div ref={chartContainerRef} className="w-full" />
     </div>

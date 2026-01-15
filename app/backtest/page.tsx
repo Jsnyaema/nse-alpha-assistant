@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import { API_BASE_URL } from '@/lib/config';
+import Skeleton from '@/components/Skeleton';
 
 interface BacktestResult {
   startDate: string;
@@ -221,9 +222,16 @@ export default function BacktestPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-neutral/50">
-                {isRunning
-                  ? 'Running backtest...'
-                  : 'Configure parameters and run backtest to see results'}
+                {isRunning ? (
+                  <div className="max-w-md mx-auto space-y-3">
+                    <Skeleton className="h-6 w-40 mx-auto" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-11/12 mx-auto" />
+                    <Skeleton className="h-4 w-10/12 mx-auto" />
+                  </div>
+                ) : (
+                  'Configure parameters and run backtest to see results'
+                )}
               </div>
             )}
           </div>

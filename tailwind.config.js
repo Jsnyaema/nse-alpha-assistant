@@ -8,10 +8,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bullish: '#22c55e',
-        bearish: '#ef4444',
+        bullish: '#10b981',
+        bearish: '#f43f5e',
         neutral: '#94a3b8',
-        navy: '#0f172a',
+        navy: '#020617',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],

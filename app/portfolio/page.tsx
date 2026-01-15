@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import { fetchPortfolioHoldings, PortfolioHolding } from '@/lib/portfolio';
+import Skeleton from '@/components/Skeleton';
 
 export default function PortfolioPage() {
   const router = useRouter();
@@ -64,38 +65,55 @@ export default function PortfolioPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
           <div className="bg-navy/50 backdrop-blur-sm border border-neutral/20 rounded-lg p-6">
             <h3 className="text-sm text-neutral/70 mb-2">Total Value</h3>
-            <p className="text-2xl font-mono font-bold">
-              KES {totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-            </p>
+            {isLoading ? (
+              <Skeleton className="h-8 w-44" />
+            ) : (
+              <p className="text-2xl font-mono font-bold">
+                KES {totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </p>
+            )}
           </div>
           <div className="bg-navy/50 backdrop-blur-sm border border-neutral/20 rounded-lg p-6">
             <h3 className="text-sm text-neutral/70 mb-2">Total P&L</h3>
-            <p
-              className={`text-2xl font-mono font-bold ${
-                totalPnl >= 0 ? 'text-bullish' : 'text-bearish'
-              }`}
-            >
-              {totalPnl >= 0 ? '+' : ''}
-              {totalPnl.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-            </p>
+            {isLoading ? (
+              <Skeleton className="h-8 w-36" />
+            ) : (
+              <p
+                className={`text-2xl font-mono font-bold ${
+                  totalPnl >= 0 ? 'text-bullish' : 'text-bearish'
+                }`}
+              >
+                {totalPnl >= 0 ? '+' : ''}
+                {totalPnl.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </p>
+            )}
           </div>
           <div className="bg-navy/50 backdrop-blur-sm border border-neutral/20 rounded-lg p-6">
             <h3 className="text-sm text-neutral/70 mb-2">Total P&L %</h3>
-            <p
-              className={`text-2xl font-mono font-bold ${
-                totalPnlPercent >= 0 ? 'text-bullish' : 'text-bearish'
-              }`}
-            >
-              {totalPnlPercent >= 0 ? '+' : ''}
-              {totalPnlPercent.toFixed(2)}%
-            </p>
+            {isLoading ? (
+              <Skeleton className="h-8 w-28" />
+            ) : (
+              <p
+                className={`text-2xl font-mono font-bold ${
+                  totalPnlPercent >= 0 ? 'text-bullish' : 'text-bearish'
+                }`}
+              >
+                {totalPnlPercent >= 0 ? '+' : ''}
+                {totalPnlPercent.toFixed(2)}%
+              </p>
+            )}
           </div>
         </div>
 
         <div className="bg-navy/50 backdrop-blur-sm border border-neutral/20 rounded-lg p-6">
           <h2 className="text-xl font-semibold mb-4">Holdings</h2>
           {isLoading ? (
-            <div className="text-center py-12 text-neutral/50">Loading portfolio...</div>
+            <div className="space-y-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
           ) : error ? (
             <div className="text-center py-12">
               <div className="bg-bearish/10 border border-bearish/30 rounded-lg p-4 max-w-md mx-auto">
