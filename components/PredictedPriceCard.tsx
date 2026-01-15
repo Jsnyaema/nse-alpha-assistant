@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, Brain, Activity } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/config';
 
 interface PredictionData {
   ticker: string;
@@ -22,7 +23,13 @@ export default function PredictedPriceCard({ ticker = 'SCOM' }: { ticker?: strin
   useEffect(() => {
     const fetchPrediction = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/predict/${ticker}`);
+        if (!API_BASE_URL) {
+          throw new Error('API base URL is not configured');
+        }
+
+        const response = await fetch(`${API_BASE_URL}/api/predict/${ticker}`, {
+          method: 'POST',
+        });
         if (!response.ok) throw new Error('Failed to fetch prediction');
         
         const data = await response.json();

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
+import { API_BASE_URL } from '@/lib/config';
 
 interface BacktestResult {
   startDate: string;
@@ -31,7 +32,7 @@ export default function BacktestPage() {
     try {
       // Call API endpoint
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/backtest`,
+        `${API_BASE_URL}/api/backtest`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -46,7 +47,20 @@ export default function BacktestPage() {
 
       if (response.ok) {
         const data = await response.json();
-        setResult(data);
+        const normalized: BacktestResult = {
+          startDate: data.startDate ?? data.start_date,
+          endDate: data.endDate ?? data.end_date,
+          initialCapital: data.initialCapital ?? data.initial_capital,
+          finalCapital: data.finalCapital ?? data.final_capital,
+          totalReturn: data.totalReturn ?? data.total_return,
+          totalReturnPercent: data.totalReturnPercent ?? data.total_return_percent,
+          sharpeRatio: data.sharpeRatio ?? data.sharpe_ratio,
+          maxDrawdown: data.maxDrawdown ?? data.max_drawdown,
+          winRate: data.winRate ?? data.win_rate,
+          trades: data.trades,
+        };
+
+        setResult(normalized);
       }
     } catch (error) {
       console.error('Error running backtest:', error);

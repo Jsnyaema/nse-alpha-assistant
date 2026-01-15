@@ -6,6 +6,7 @@ import CandleChart from '@/components/CandleChart';
 import OrderSimulator from '@/components/OrderSimulator';
 import { Advisory } from '@/types/advisory';
 import { useRouter } from 'next/navigation';
+import { API_BASE_URL } from '@/lib/config';
 
 export default function TickerPage() {
   const params = useParams();
@@ -19,9 +20,7 @@ export default function TickerPage() {
     const loadTickerData = async () => {
       try {
         // Fetch advisory from API
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/advisory/${symbol}`
-        );
+        const response = await fetch(`${API_BASE_URL}/api/advisory/${symbol}`);
         if (response.ok) {
           const data = await response.json();
           setAdvisory(data);

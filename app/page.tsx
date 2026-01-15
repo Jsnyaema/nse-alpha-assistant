@@ -6,6 +6,7 @@ import SignalRibbon from '@/components/SignalRibbon';
 import Navigation from '@/components/Navigation';
 import ChatWindow from '@/components/ChatWindow';
 import PredictedPriceCard from '@/components/PredictedPriceCard';
+import { API_BASE_URL } from '@/lib/config';
 import { Quote, Advisory } from '@/types/advisory';
 import { useRouter } from 'next/navigation';
 
@@ -23,13 +24,13 @@ export default function Dashboard() {
       try {
         // Fetch quotes for all sample tickers
         const quotePromises = SAMPLE_TICKERS.map(async (ticker) => {
-          const response = await fetch(`http://localhost:8000/api/quote/${ticker}`);
+          const response = await fetch(`${API_BASE_URL}/api/quote/${ticker}`);
           if (!response.ok) throw new Error(`Failed to fetch ${ticker}`);
           const quote = await response.json();
           
           // Also get advisory for risk score and signal
           try {
-            const advisoryResponse = await fetch(`http://localhost:8000/api/advisory/${ticker}`);
+            const advisoryResponse = await fetch(`${API_BASE_URL}/api/advisory/${ticker}`);
             if (advisoryResponse.ok) {
               const advisory = await advisoryResponse.json();
               return {

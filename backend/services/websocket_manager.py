@@ -6,7 +6,10 @@ from fastapi import WebSocket
 from typing import Dict, Set, List
 import json
 import asyncio
-from services.market_data import MarketDataService
+try:
+    from backend.services.market_data import MarketDataService
+except ImportError:
+    from services.market_data import MarketDataService
 
 
 class WebSocketManager:

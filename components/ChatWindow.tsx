@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Send, Minimize2, Maximize2, MessageCircle, X } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/config';
 
 interface Message {
   id: string;
@@ -48,7 +49,11 @@ export default function ChatWindow() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/chat', {
+      if (!API_BASE_URL) {
+        throw new Error('API base URL is not configured');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -6,9 +6,14 @@ from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
 import asyncio
 
-from models.decision_engine import DecisionEngine
-from services.market_data import MarketDataService
-from services.ml_models import MLModelService
+try:
+    from backend.models.decision_engine import DecisionEngine
+    from backend.services.market_data import MarketDataService
+    from backend.services.ml_models import MLModelService
+except ImportError:
+    from models.decision_engine import DecisionEngine
+    from services.market_data import MarketDataService
+    from services.ml_models import MLModelService
 
 
 class AdvisoryGenerator:

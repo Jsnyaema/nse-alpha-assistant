@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { API_BASE_URL } from './config';
 
 export interface PortfolioHolding {
   ticker: string;
@@ -24,8 +25,7 @@ export interface SupabaseHolding {
 async function getCurrentPrice(ticker: string): Promise<number> {
   try {
     // Try to fetch from API first
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const response = await fetch(`${apiUrl}/api/quote/${ticker}`);
+    const response = await fetch(`${API_BASE_URL}/api/quote/${ticker}`);
     
     if (response.ok) {
       const data = await response.json();

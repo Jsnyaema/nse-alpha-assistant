@@ -5,9 +5,14 @@ Backtest Engine - Runs backtests on historical data
 from typing import Dict, Any
 from datetime import datetime, timedelta
 import numpy as np
-from services.market_data import MarketDataService
-from models.decision_engine import DecisionEngine
-from models.advisory_generator import AdvisoryGenerator
+try:
+    from backend.services.market_data import MarketDataService
+    from backend.models.decision_engine import DecisionEngine
+    from backend.models.advisory_generator import AdvisoryGenerator
+except ImportError:
+    from services.market_data import MarketDataService
+    from models.decision_engine import DecisionEngine
+    from models.advisory_generator import AdvisoryGenerator
 
 
 class BacktestEngine:
