@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import QuoteTile from '@/components/QuoteTile';
 import SignalRibbon from '@/components/SignalRibbon';
 import Navigation from '@/components/Navigation';
+import ChatWindow from '@/components/ChatWindow';
+import PredictedPriceCard from '@/components/PredictedPriceCard';
 import { Quote, Advisory } from '@/types/advisory';
 import { useRouter } from 'next/navigation';
 
@@ -97,25 +99,33 @@ export default function Dashboard() {
       <SignalRibbon advisories={advisories} />
 
       <main className="max-w-7xl mx-auto p-6">
-        <div className="mb-6">
-          <h2 className="text-2xl font-semibold mb-4">Market Overview</h2>
-          {isLoading ? (
-            <div className="text-center py-12 text-neutral/50">
-              Loading market data...
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {quotes.map((quote) => (
-                <QuoteTile
-                  key={quote.ticker}
-                  quote={quote}
-                  onClick={() => handleTickerClick(quote.ticker)}
-                />
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div className="lg:col-span-2">
+            <h2 className="text-2xl font-semibold mb-4">Market Overview</h2>
+            {isLoading ? (
+              <div className="text-center py-12 text-neutral/50">
+                Loading market data...
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {quotes.map((quote) => (
+                  <QuoteTile
+                    key={quote.ticker}
+                    quote={quote}
+                    onClick={() => handleTickerClick(quote.ticker)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          
+          <div className="space-y-6">
+            <PredictedPriceCard ticker="SCOM" />
+          </div>
         </div>
       </main>
+      
+      <ChatWindow />
     </div>
   );
 }

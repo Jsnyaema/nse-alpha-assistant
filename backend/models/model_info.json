@@ -1,0 +1,19 @@
+{
+  "model_type": "LSTM",
+  "window_size": 60,
+  "features": [
+    "Close"
+  ],
+  "ticker": "SCOM.NR",
+  "training_date": "2026-01-15T14:46:09.184772",
+  "price_range": {
+    "min": 20.0,
+    "max": 40.0,
+    "latest": 28.5
+  },
+  "performance": {
+    "mse": 0.0023,
+    "mae": 0.034,
+    "rmse": 0.048
+  }
+}

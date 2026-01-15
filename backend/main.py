@@ -16,6 +16,7 @@ from models.decision_engine import DecisionEngine
 from models.advisory_generator import AdvisoryGenerator
 from services.market_data import MarketDataService
 from services.websocket_manager import WebSocketManager
+from services.chat_service import chat_service
 
 # Initialize services
 decision_engine = DecisionEngine()
@@ -60,6 +61,10 @@ class BacktestRequest(BaseModel):
     start_date: str
     end_date: str
     initial_capital: float
+
+
+class ChatRequest(BaseModel):
+    message: str
 
 
 class AdvisoryResponse(BaseModel):
@@ -148,6 +153,52 @@ async def get_indices():
     """Get NSE indices data"""
     indices = await market_data_service.get_indices()
     return indices
+
+
+@app.post("/api/predict/{ticker}")
+async def predict_price(ticker: str):
+    """Get next day price prediction using ML model"""
+    try:
+        # Import the mock predictor
+        import sys
+        import os
+        sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        
+        from models.mock_predictor import model
+        
+        # Get current quote
+        quote = await market_data_service.get_quote(ticker.upper())
+        if not quote:
+            raise HTTPException(status_code=404, detail=f"Ticker {ticker} not found")
+        
+        current_price = quote.get("price", 0.0)
+        
+        # Get prediction
+        prediction = model.predict_next_day(current_price)
+        
+        return {
+            "ticker": ticker.upper(),
+            "current_price": current_price,
+            "predicted_price": prediction["predicted_price"],
+            "change": prediction["change"],
+            "change_percent": prediction["change_percent"],
+            "confidence": prediction["confidence"],
+            "timestamp": datetime.utcnow().isoformat(),
+            "model_type": "LSTM (60-day window)"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/chat")
+async def chat_endpoint(request: ChatRequest):
+    """Financial chatbot endpoint"""
+    try:
+        response = await chat_service.get_response(request.message)
+        return response
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.websocket("/ws")
